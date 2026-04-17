@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BulkMail Service | Java Backend Developer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        header { text-align: center; margin-bottom: 2.5rem; }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group { margin-bottom: 1.5rem; }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--text-primary);
+            resize: none;
+            outline: none;
+            transition: 0.3s;
+        }
+        textarea:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.05); }
+
+        .file-upload {
+            position: relative;
+            background: var(--glass);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .file-upload:hover { border-color: var(--primary); }
+        .file-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .file-info { font-size: 0.85rem; color: var(--accent); margin-top: 0.5rem; display: none; }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn:disabled { background: var(--text-secondary); cursor: not-allowed; transform: none; }
+
+        .status-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        .log-list { max-height: 400px; overflow-y: auto; font-family: monospace; font-size: 0.85rem; }
+        .log-item { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+        .log-item:last-child { border-bottom: none; }
+
+        .attachment-section {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+        }
+
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>BulkMail Service Pro</h1>
+        <p style="color: var(--text-secondary)">Java Backend Developer Application Tool</p>
+    </header>
+
+    <div class="grid">
+        <div class="inputs">
+            <!-- Manual Input -->
+            <div class="input-group">
+                <div class="section-title"><span>📧</span> Manual Email List</div>
+                <textarea id="manualEmails" placeholder="Enter emails separated by commas, spaces, or lines..."></textarea>
+            </div>
+
+            <!-- Excel Input -->
+            <div class="input-group">
+                <div class="section-title"><span>📊</span> Excel File Upload</div>
+                <div class="file-upload">
+                    <span>📁 Click to upload Excel (.xlsx)</span>
+                    <input type="file" id="excelFile" accept=".xlsx, .xls">
+                    <div id="excelName" class="file-info"></div>
+                </div>
+            </div>
+
+            <!-- Attachment -->
+            <div class="attachment-section">
+                <div class="section-title"><span>📎</span> Attach Resume/File (Optional)</div>
+                <div class="file-upload" style="padding: 0.75rem;">
+                    <span>Choose Attachment</span>
+                    <input type="file" id="attachmentFile">
+                    <div id="attachName" class="file-info"></div>
+                </div>
+            </div>
+
+            <button id="sendBtn" class="btn">
+                <span>🚀 Send Bulk Mails</span>
+            </button>
+        </div>
+
+        <div class="status">
+            <div class="status-panel">
+                <div class="section-title"><span>📋</span> Console Logs</div>
+                <div id="logList" class="log-list">
+                    <div class="log-item">System ready. Waiting for input...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const excelFile = document.getElementById('excelFile');
+    const attachmentFile = document.getElementById('attachmentFile');
+    const excelName = document.getElementById('excelName');
+    const attachName = document.getElementById('attachName');
+    const sendBtn = document.getElementById('sendBtn');
+    const logList = document.getElementById('logList');
+
+    excelFile.addEventListener('change', () => {
+        if(excelFile.files[0]) {
+            excelName.textContent = `Selected: ${excelFile.files[0].name}`;
+            excelName.style.display = 'block';
+        }
+    });
+
+    attachmentFile.addEventListener('change', () => {
+        if(attachmentFile.files[0]) {
+            attachName.textContent = `Selected: ${attachmentFile.files[0].name}`;
+            attachName.style.display = 'block';
+        }
+    });
+
+    function addLog(msg, color = 'var(--text-secondary)') {
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.style.color = color;
+        item.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logList.prepend(item);
+    }
+
+    sendBtn.addEventListener('click', async () => {
+        const manual = document.getElementById('manualEmails').value;
+        const excel = excelFile.files[0];
+        const attach = attachmentFile.files[0];
+
+        if (!manual && !excel) {
+            addLog('Error: No emails provided (Manual or Excel)', '#ef4444');
+            return;
+        }
+
+        const formData = new FormData();
+        if (manual) formData.append('manualEmails', manual);
+        if (excel) formData.append('file', excel);
+        if (attach) formData.append('attachment', attach);
+
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span>⚙️ Processing...</span>';
+        addLog('Starting bulk send process...');
+
+        try {
+            const response = await fetch('/api/mail/send', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                addLog(`Success! Sent ${data.sentCount} of ${data.total} emails.`, '#10b981');
+                if (data.failed && data.failed.length > 0) {
+                    addLog(`Failed: ${data.failed.length} emails failed. Check server logs.`, '#ef4444');
+                }
+            } else {
+                addLog(`Error: ${data.error}`, '#ef4444');
+            }
+        } catch (error) {
+            addLog(`Network Error: ${error.message}`, '#ef4444');
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>🚀 Send Bulk Mails</span>';
+        }
+    });
+</script>
+
+</body>
+</html>
